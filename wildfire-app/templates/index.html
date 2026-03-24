@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+&#x20;   <meta charset="UTF-8">
+
+&#x20;   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+&#x20;   <title>Zimbabwe Wildfire Monitor | AI-Powered Prediction</title>
+
+&#x20;   <style>
+
+&#x20;       \* {
+
+&#x20;           margin: 0;
+
+&#x20;           padding: 0;
+
+&#x20;           box-sizing: border-box;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       body {
+
+&#x20;           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+&#x20;           background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+
+&#x20;           color: white;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .header {
+
+&#x20;           background: rgba(0,0,0,0.8);
+
+&#x20;           padding: 15px 30px;
+
+&#x20;           display: flex;
+
+&#x20;           justify-content: space-between;
+
+&#x20;           align-items: center;
+
+&#x20;           flex-wrap: wrap;
+
+&#x20;           border-bottom: 3px solid #d9534f;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .logo h1 {
+
+&#x20;           font-size: 24px;
+
+&#x20;           color: #d9534f;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .logo p {
+
+&#x20;           font-size: 12px;
+
+&#x20;           color: #aaa;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .stats {
+
+&#x20;           display: flex;
+
+&#x20;           gap: 20px;
+
+&#x20;           flex-wrap: wrap;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .stat-card {
+
+&#x20;           background: rgba(255,255,255,0.1);
+
+&#x20;           padding: 10px 15px;
+
+&#x20;           border-radius: 8px;
+
+&#x20;           text-align: center;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .stat-value {
+
+&#x20;           font-size: 24px;
+
+&#x20;           font-weight: bold;
+
+&#x20;           color: #d9534f;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .stat-label {
+
+&#x20;           font-size: 11px;
+
+&#x20;           color: #aaa;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .controls {
+
+&#x20;           display: flex;
+
+&#x20;           gap: 10px;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       button {
+
+&#x20;           background: #d9534f;
+
+&#x20;           color: white;
+
+&#x20;           border: none;
+
+&#x20;           padding: 8px 16px;
+
+&#x20;           border-radius: 5px;
+
+&#x20;           cursor: pointer;
+
+&#x20;           font-size: 14px;
+
+&#x20;           transition: all 0.3s;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       button:hover {
+
+&#x20;           background: #c9302c;
+
+&#x20;           transform: translateY(-2px);
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .map-container {
+
+&#x20;           margin: 20px;
+
+&#x20;           border-radius: 10px;
+
+&#x20;           overflow: hidden;
+
+&#x20;           box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       iframe {
+
+&#x20;           width: 100%;
+
+&#x20;           height: 70vh;
+
+&#x20;           border: none;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .footer {
+
+&#x20;           text-align: center;
+
+&#x20;           padding: 15px;
+
+&#x20;           background: rgba(0,0,0,0.8);
+
+&#x20;           font-size: 12px;
+
+&#x20;           color: #aaa;
+
+&#x20;           position: fixed;
+
+&#x20;           bottom: 0;
+
+&#x20;           width: 100%;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .status {
+
+&#x20;           position: fixed;
+
+&#x20;           top: 80px;
+
+&#x20;           right: 20px;
+
+&#x20;           background: rgba(0,0,0,0.9);
+
+&#x20;           padding: 10px 15px;
+
+&#x20;           border-radius: 8px;
+
+&#x20;           font-size: 11px;
+
+&#x20;           z-index: 1000;
+
+&#x20;           border-left: 3px solid #5cb85c;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       .loading {
+
+&#x20;           display: inline-block;
+
+&#x20;           width: 20px;
+
+&#x20;           height: 20px;
+
+&#x20;           border: 3px solid #f3f3f3;
+
+&#x20;           border-top: 3px solid #d9534f;
+
+&#x20;           border-radius: 50%;
+
+&#x20;           animation: spin 1s linear infinite;
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       @keyframes spin {
+
+&#x20;           0% { transform: rotate(0deg); }
+
+&#x20;           100% { transform: rotate(360deg); }
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       @media (max-width: 768px) {
+
+&#x20;           .header {
+
+&#x20;               flex-direction: column;
+
+&#x20;               gap: 10px;
+
+&#x20;           }
+
+&#x20;           .stats {
+
+&#x20;               justify-content: center;
+
+&#x20;           }
+
+&#x20;           .status {
+
+&#x20;               top: auto;
+
+&#x20;               bottom: 60px;
+
+&#x20;               top: unset;
+
+&#x20;           }
+
+&#x20;       }
+
+&#x20;   </style>
+
+</head>
+
+<body>
+
+&#x20;   <div class="header">
+
+&#x20;       <div class="logo">
+
+&#x20;           <h1>🔥 Zimbabwe Wildfire Monitor</h1>
+
+&#x20;           <p>AI-Powered 48-Hour Risk Prediction | 98.16% Precision</p>
+
+&#x20;       </div>
+
+&#x20;       <div class="stats">
+
+&#x20;           <div class="stat-card">
+
+&#x20;               <div class="stat-value" id="total-fires">0</div>
+
+&#x20;               <div class="stat-label">Active Fires</div>
+
+&#x20;           </div>
+
+&#x20;           <div class="stat-card">
+
+&#x20;               <div class="stat-value" id="high-fires">0</div>
+
+&#x20;               <div class="stat-label">High Intensity</div>
+
+&#x20;           </div>
+
+&#x20;           <div class="stat-card">
+
+&#x20;               <div class="stat-value" id="medium-fires">0</div>
+
+&#x20;               <div class="stat-label">Medium Intensity</div>
+
+&#x20;           </div>
+
+&#x20;           <div class="stat-card">
+
+&#x20;               <div class="stat-value" id="avg-frp">0</div>
+
+&#x20;               <div class="stat-label">Avg FRP (MW)</div>
+
+&#x20;           </div>
+
+&#x20;       </div>
+
+&#x20;       <div class="controls">
+
+&#x20;           <button onclick="forceUpdate()">🔄 Force Update</button>
+
+&#x20;       </div>
+
+&#x20;   </div>
+
+&#x20;
+
+&#x20;   <div class="status" id="status">
+
+&#x20;       <span id="status-text">🟢 System Online</span><br>
+
+&#x20;       <span id="last-update">Last update: Loading...</span>
+
+&#x20;   </div>
+
+&#x20;
+
+&#x20;   <div class="map-container">
+
+&#x20;       <iframe id="map-frame" src="/get\_map"></iframe>
+
+&#x20;   </div>
+
+&#x20;
+
+&#x20;   <div class="footer">
+
+&#x20;       📡 Data Source: NASA VIIRS (S-NPP \& NOAA-20) | 🤖 AI Model: Neural Network (98.16% Precision)
+
+&#x20;       | 🎯 Prediction: 48-Hour Fire Risk | 🔄 Auto-updates every 5 minutes
+
+&#x20;   </div>
+
+&#x20;
+
+&#x20;   <script>
+
+&#x20;       // Auto-refresh map and stats every 30 seconds
+
+&#x20;       function refreshMap() {
+
+&#x20;           document.getElementById('map-frame').src = '/get\_map';
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       function refreshStats() {
+
+&#x20;           fetch('/get\_stats')
+
+&#x20;               .then(response => response.json())
+
+&#x20;               .then(data => {
+
+&#x20;                   document.getElementById('total-fires').textContent = data.total;
+
+&#x20;                   document.getElementById('high-fires').textContent = data.high;
+
+&#x20;                   document.getElementById('medium-fires').textContent = data.medium;
+
+&#x20;                   document.getElementById('avg-frp').textContent = data.avg\_frp.toFixed(1);
+
+&#x20;                   document.getElementById('last-update').textContent = `Last update: ${data.last\_update}`;
+
+&#x20;               })
+
+&#x20;               .catch(error => console.error('Error:', error));
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       function forceUpdate() {
+
+&#x20;           document.getElementById('status-text').innerHTML = '<span class="loading"></span> Updating...';
+
+&#x20;           fetch('/force\_update')
+
+&#x20;               .then(() => {
+
+&#x20;                   setTimeout(() => {
+
+&#x20;                       refreshMap();
+
+&#x20;                       refreshStats();
+
+&#x20;                       document.getElementById('status-text').innerHTML = '🟢 System Online';
+
+&#x20;                   }, 2000);
+
+&#x20;               });
+
+&#x20;       }
+
+&#x20;
+
+&#x20;       // Refresh every 30 seconds
+
+&#x20;       setInterval(refreshStats, 30000);
+
+&#x20;       setInterval(refreshMap, 300000); // Refresh map every 5 minutes
+
+&#x20;       refreshStats();
+
+&#x20;   </script>
+
+</body>
+
+</html>
